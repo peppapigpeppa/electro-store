@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectroStore - Магазин электроники</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === VARIABLES FROM FIGMA === */
+        :root {
+            /* Colors */
+            --primary: #000000;
+            --secondary: #666666;
+            --accent: #007AFF;
+            --background: #FFFFFF;
+            --surface: #F5F5F5;
+            --border: #E5E5E5;
+            --success: #34C759;
+            --error: #FF3B30;
+            
+            /* Typography */
+            --font-primary: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            
+            /* Spacing */
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
+            --space-10: 40px;
+            --space-12: 48px;
+            
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        /* === BASE STYLES === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            color: var(--primary);
+            background: var(--background);
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-4);
+        }
+
+        /* === HEADER === */
+        .header {
+            background: var(--background);
+            border-bottom: 1px solid var(--border);
+            padding: var(--space-4) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav {
+            display: flex;
+            gap: var(--space-8);
+            align-items: center;
+        }
+
+        .nav-item {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        .badge {
+            background: var(--error);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -6px;
+            right: -8px;
+        }
+
+        /* === HERO/BANNER === */
+        .banner {
+            background: var(--surface);
+            padding: var(--space-12) 0;
+            text-align: center;
+        }
+
+        .banner-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: var(--space-4);
+            line-height: 1.1;
+        }
+
+        .banner-subtitle {
+            font-size: 20px;
+            color: var(--secondary);
+            margin-bottom: var(--space-8);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* === BUTTONS === */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-6);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn--primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn--primary:hover {
+            background: #333333;
+        }
+
+        .btn--secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn--secondary:hover {
+            background: var(--surface);
+        }
+
+        .btn--icon {
+            padding: var(--space-2);
+            background: transparent;
+            color: var(--secondary);
+            border: none;
+        }
+
+        .btn--icon:hover {
+            color: var(--primary);
+        }
+
+        /* === PRODUCTS SECTION === */
+        .section {
+            padding: var(--space-12) 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .view-all {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .product-card {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: var(--space-4);
+            left: var(--space-4);
+            background: var(--success);
+            color: white;
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: var(--space-4);
+            border-radius: var(--radius-md);
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+            color: var(--primary);
+        }
+
+        .product-category {
+            font-size: 14px;
+            color: var(--secondary);
+            margin-bottom: var(--space-3);
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: var(--space-4);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        /* === FILTERS === */
+        .filters {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-8);
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .filter-btn {
+            padding: var(--space-2) var(--space-4);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--background);
+            color: var(--secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* === CART === */
+        .cart-item {
+            display: flex;
+            gap: var(--space-6);
+            padding: var(--space-6);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-4);
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: var(--radius-md);
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+        }
+
+        .cart-item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .cart-summary {
+            background: var(--surface);
+            padding: var(--space-8);
+            border-radius: var(--radius-lg);
+            margin-top: var(--space-8);
+        }
+
+        .cart-total {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: right;
+            color: var(--primary);
+        }
+
+        /* === FAVORITES === */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-12);
+            color: var(--secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-4);
+            opacity: 0.5;
+        }
+
+        /* === FOOTER === */
+        .footer {
+            background: var(--surface);
+            padding: var(--space-8) 0;
+            border-top: 1px solid var(--border);
+            margin-top: var(--space-12);
+        }
+
+        .footer-content {
+            text-align: center;
+            color: var(--secondary);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 var(--space-4);
+            }
+
+            .banner-title {
+                font-size: 36px;
+            }
+
+            .banner-subtitle {
+                font-size: 18px;
+            }
+
+            .nav {
+                gap: var(--space-4);
+            }
+
+            .nav-text {
+                display: none;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: var(--space-4);
+                align-items: flex-start;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <a class="logo">ElectroStore</a>
+                    <nav class="nav">
+                        <a class="nav-item" :class="{ active: currentView === 'home' }" 
+                           @click="currentView = 'home'">
+                            <i class="fas fa-home nav-icon"></i>
+                            <span class="nav-text">Главная</span>
+                        </a>
+                        <a class="nav-item" :class="{ active: currentView === 'catalog' }" 
+                           @click="currentView = 'catalog'; loadProducts()">
+                            <i class="fas fa-th-large nav-icon"></i>
+                            <span class="nav-text">Каталог</span>
+                        </a>
+                        <a class="nav-item" :class="{ active: currentView === 'favorites' }" 
+                           @click="currentView = 'favorites'">
+                            <i class="fas fa-heart nav-icon"></i>
+                            <span class="nav-text">Избранное</span>
+                            <span class="badge" v-if="favorites.length > 0">{{ favorites.length }}</span>
+                        </a>
+                        <a class="nav-item" :class="{ active: currentView === 'cart' }" 
+                           @click="currentView = 'cart'">
+                            <i class="fas fa-shopping-cart nav-icon"></i>
+                            <span class="nav-text">Корзина</span>
+                            <span class="badge" v-if="cart.length > 0">{{ cart.length }}</span>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Home View -->
+            <div v-if="currentView === 'home'">
+                <section class="banner">
+                    <div class="container">
+                        <h1 class="banner-title">Новые поступления</h1>
+                        <p class="banner-subtitle">Откройте для себя последние технологические новинки этого сезона</p>
+                        <button class="btn btn--primary" @click="currentView = 'catalog'; loadProducts()">
+                            Смотреть коллекцию
+                        </button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <div class="container">
+                        <div class="section-header">
+                            <h2 class="section-title">Популярные товары</h2>
+                            <a class="view-all" @click="currentView = 'catalog'">Смотреть все</a>
+                        </div>
+                        <div class="products-grid">
+                            <div v-for="product in featuredProducts" :key="product.id" class="product-card">
+                                <span class="product-badge" v-if="product.isNew">Новинка</span>
+                                <img :src="product.image" :alt="product.name" class="product-image">
+                                <h3 class="product-name">{{ product.name }}</h3>
+                                <p class="product-category">{{ product.category }}</p>
+                                <p class="product-price">{{ formatPrice(product.price) }}</p>
+                                <div class="product-actions">
+                                    <button class="btn btn--primary" @click="addToCart(product)">
+                                        В корзину
+                                    </button>
+                                    <button class="btn btn--icon" 
+                                            @click="toggleFavorite(product)"
+                                            :style="{ color: isFavorite(product.id) ? '#FF3B30' : '#666666' }">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Catalog View -->
+            <div v-if="currentView === 'catalog'">
+                <section class="section">
+                    <div class="container">
+                        <div class="section-header">
+                            <h2 class="section-title">Все товары</h2>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="filters">
+                            <div class="filter-group">
+                                <button class="filter-btn" 
+                                        :class="{ active: currentCategory === '' }"
+                                        @click="currentCategory = ''">Все</button>
+                                <button class="filter-btn" 
+                                        :class="{ active: currentCategory === 'smartphone' }"
+                                        @click="currentCategory = 'smartphone'">Смартфоны</button>
+                                <button class="filter-btn" 
+                                        :class="{ active: currentCategory === 'laptop' }"
+                                        @click="currentCategory = 'laptop'">Ноутбуки</button>
+                                <button class="filter-btn" 
+                                        :class="{ active: currentCategory === 'tablet' }"
+                                        @click="currentCategory = 'tablet'">Планшеты</button>
+                            </div>
+                            <div class="filter-group">
+                                <button class="filter-btn" 
+                                        :class="{ active: sortBy === 'name' }"
+                                        @click="sortBy = 'name'">По названию</button>
+                                <button class="filter-btn" 
+                                        :class="{ active: sortBy === 'price-asc' }"
+                                        @click="sortBy = 'price-asc'">Сначала дешевые</button>
+                                <button class="filter-btn" 
+                                        :class="{ active: sortBy === 'price-desc' }"
+                                        @click="sortBy = 'price-desc'">Сначала дорогие</button>
+                            </div>
+                        </div>
+
+                        <!-- Products Grid -->
+                        <div class="products-grid">
+                            <div v-for="product in filteredProducts" :key="product.id" class="product-card">
+                                <span class="product-badge" v-if="product.isNew">Новинка</span>
+                                <img :src="product.image" :alt="product.name" class="product-image">
+                                <h3 class="product-name">{{ product.name }}</h3>
+                                <p class="product-category">{{ getCategoryName(product.category) }}</p>
+                                <p class="product-price">{{ formatPrice(product.price) }}</p>
+                                <div class="product-actions">
+                                    <button class="btn btn--primary" @click="addToCart(product)">
+                                        В корзину
+                                    </button>
+                                    <button class="btn btn--icon" 
+                                            @click="toggleFavorite(product)"
+                                            :style="{ color: isFavorite(product.id) ? '#FF3B30' : '#666666' }">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Favorites View -->
+            <div v-if="currentView === 'favorites'">
+                <section class="section">
+                    <div class="container">
+                        <div class="section-header">
+                            <h2 class="section-title">Избранное</h2>
+                        </div>
+
+                        <div v-if="favorites.length === 0" class="empty-state">
+                            <i class="fas fa-heart empty-state-icon"></i>
+                            <p>В избранном пока ничего нет</p>
+                            <button class="btn btn--primary" @click="currentView = 'catalog'" style="margin-top: var(--space-4);">
+                                Перейти в каталог
+                            </button>
+                        </div>
+
+                        <div v-else class="products-grid">
+                            <div v-for="product in favorites" :key="product.id" class="product-card">
+                                <img :src="product.image" :alt="product.name" class="product-image">
+                                <h3 class="product-name">{{ product.name }}</h3>
+                                <p class="product-category">{{ getCategoryName(product.category) }}</p>
+                                <p class="product-price">{{ formatPrice(product.price) }}</p>
+                                <div class="product-actions">
+                                    <button class="btn btn--primary" @click="addToCart(product)">
+                                        В корзину
+                                    </button>
+                                    <button class="btn btn--icon" 
+                                            @click="toggleFavorite(product)"
+                                            style="color: #FF3B30;">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Cart View -->
+            <div v-if="currentView === 'cart'">
+                <section class="section">
+                    <div class="container">
+                        <div class="section-header">
+                            <h2 class="section-title">Корзина</h2>
+                        </div>
+
+                        <div v-if="cart.length === 0" class="empty-state">
+                            <i class="fas fa-shopping-cart empty-state-icon"></i>
+                            <p>Корзина пуста</p>
+                            <button class="btn btn--primary" @click="currentView = 'catalog'" style="margin-top: var(--space-4);">
+                                Перейти в каталог
+                            </button>
+                        </div>
+
+                        <div v-else>
+                            <div class="cart-items">
+                                <div v-for="item in cart" :key="item.id" class="cart-item">
+                                    <img :src="item.image" :alt="item.name" class="cart-item-image">
+                                    <div class="cart-item-details">
+                                        <h3 class="cart-item-name">{{ item.name }}</h3>
+                                        <p class="product-category">{{ getCategoryName(item.category) }}</p>
+                                        <p class="cart-item-price">{{ formatPrice(item.price) }}</p>
+                                    </div>
+                                    <button class="btn btn--icon" @click="removeFromCart(item.id)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="cart-summary">
+                                <div class="cart-total">
+                                    Итого: {{ formatPrice(totalPrice) }}
+                                </div>
+                                <button class="btn btn--primary" style="width: 100%; margin-top: var(--space-4);">
+                                    Оформить заказ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <p>&copy; 2024 ElectroStore. Все права защищены.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentView: 'home',
+                    products: [],
+                    cart: [],
+                    favorites: [],
+                    currentCategory: '',
+                    sortBy: 'name'
+                }
+            },
+            computed: {
+                featuredProducts() {
+                    return this.products.filter(p => p.featured).slice(0, 4);
+                },
+                filteredProducts() {
+                    let filtered = this.products;
+                    
+                    // Filter by category
+                    if (this.currentCategory) {
+                        filtered = filtered.filter(product => product.category === this.currentCategory);
+                    }
+                    
+                    // Sort products
+                    switch (this.sortBy) {
+                        case 'price-asc':
+                            filtered = filtered.sort((a, b) => a.price - b.price);
+                            break;
+                        case 'price-desc':
+                            filtered = filtered.sort((a, b) => b.price - a.price);
+                            break;
+                        case 'name':
+                        default:
+                            filtered = filtered.sort((a, b) => a.name.localeCompare(b.name));
+                    }
+                    
+                    return filtered;
+                },
+                totalPrice() {
+                    return this.cart.reduce((total, item) => total + item.price, 0);
+                }
+            },
+            methods: {
+                async loadProducts() {
+                    // Mock data based on Figma design
+                    this.products = [
+                        {
+                            id: 1,
+                            name: 'iPhone 15 Pro',
+                            price: 99990,
+                            category: 'smartphone',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=iPhone+15+Pro',
+                            featured: true,
+                            isNew: true
+                        },
+                        {
+                            id: 2,
+                            name: 'Samsung Galaxy S24',
+                            price: 79990,
+                            category: 'smartphone',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=Galaxy+S24',
+                            featured: true
+                        },
+                        {
+                            id: 3,
+                            name: 'MacBook Air M2',
+                            price: 129990,
+                            category: 'laptop',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=MacBook+Air',
+                            featured: true,
+                            isNew: true
+                        },
+                        {
+                            id: 4,
+                            name: 'iPad Pro 12.9"',
+                            price: 89990,
+                            category: 'tablet',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=iPad+Pro',
+                            featured: true
+                        },
+                        {
+                            id: 5,
+                            name: 'Samsung Galaxy Tab S9',
+                            price: 69990,
+                            category: 'tablet',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=Galaxy+Tab'
+                        },
+                        {
+                            id: 6,
+                            name: 'Dell XPS 13',
+                            price: 109990,
+                            category: 'laptop',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=Dell+XPS'
+                        },
+                        {
+                            id: 7,
+                            name: 'Google Pixel 8',
+                            price: 74990,
+                            category: 'smartphone',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=Pixel+8'
+                        },
+                        {
+                            id: 8,
+                            name: 'Microsoft Surface Pro',
+                            price: 94990,
+                            category: 'tablet',
+                            image: 'https://via.placeholder.com/300x300/000000/ffffff?text=Surface+Pro'
+                        }
+                    ];
+                },
+                getCategoryName(category) {
+                    const categories = {
+                        'smartphone': 'Смартфон',
+                        'laptop': 'Ноутбук',
+                        'tablet': 'Планшет'
+                    };
+                    return categories[category] || category;
+                },
+                addToCart(product) {
+                    this.cart.push({...product});
+                    alert(`"${product.name}" добавлен в корзину!`);
+                },
+                removeFromCart(productId) {
+                    this.cart = this.cart.filter(item => item.id !== productId);
+                },
+                toggleFavorite(product) {
+                    const index = this.favorites.findIndex(item => item.id === product.id);
+                    if (index > -1) {
+                        this.favorites.splice(index, 1);
+                    } else {
+                        this.favorites.push({...product});
+                    }
+                },
+                isFavorite(productId) {
+                    return this.favorites.some(item => item.id === productId);
+                },
+                formatPrice(price) {
+                    return new Intl.NumberFormat('ru-RU', {
+                        style: 'currency',
+                        currency: 'RUB'
+                    }).format(price);
+                }
+            },
+            mounted() {
+                this.loadProducts();
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
